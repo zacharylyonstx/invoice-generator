@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Free Invoice Generator — Create Professional Invoices Instantly</title>
+    <meta name="description" content="Free invoice generator online — create professional PDF invoices instantly. No signup, no fees. Free invoice maker that works right in your browser. Create invoice PDF free.">
+    <meta name="keywords" content="free invoice generator, free invoice maker, create invoice pdf free, online invoice generator, invoice template, pdf invoice creator">
+    <meta name="robots" content="index, follow">
+    <meta name="author" content="Lyons AI">
+    <link rel="canonical" href="https://zacharylyonstx.github.io/invoice-generator/">
+    <meta property="og:title" content="Free Invoice Generator — Create Professional Invoices Instantly">
+    <meta property="og:description" content="Create and download professional PDF invoices for free. No signup required. Everything runs in your browser.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://zacharylyonstx.github.io/invoice-generator/">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Free Invoice Generator — Create & Download PDF Invoices Free">
+    <meta name="twitter:description" content="Create professional invoices and download as PDF instantly. 100% free, no signup needed.">
+
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Free Invoice Generator",
+        "url": "https://zacharylyonstx.github.io/invoice-generator/",
+        "description": "Create and download professional PDF invoices for free. No signup, no account needed. Everything runs client-side in your browser.",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Any",
+        "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+        },
+        "author": {
+            "@type": "Organization",
+            "name": "Lyons AI",
+            "url": "https://zacharylyonstx.github.io/lyons-ai/"
+        },
+        "browserRequirements": "Requires JavaScript. Works in all modern browsers."
+    }
+    </script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg: #f8f9fa;
+            --surface: #ffffff;
+            --border: #e0e0e0;
+            --text: #1a1a2e;
+            --text-secondary: #6b7280;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --accent: #10b981;
+            --danger: #ef4444;
+            --danger-hover: #dc2626;
+            --radius: 8px;
+            --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
+            --shadow-lg: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 24px 16px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        header h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 4px;
+        }
+
+        header p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .card h2 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--text);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 0.8rem;
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        @media (max-width: 600px) {
+            .row { grid-template-columns: 1fr; }
+            .line-item { grid-template-columns: 1fr !important; }
+            .line-item .line-amount { text-align: left !important; }
+        }
+
+        label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            color: var(--text);
+            background: var(--surface);
+            transition: border-color 0.2s;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        textarea { resize: vertical; min-height: 60px; }
+
+        .field { margin-bottom: 12px; }
+
+        /* Line Items */
+        .line-items-header {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 80px 40px;
+            gap: 8px;
+            padding: 0 0 8px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 12px;
+        }
+
+        .line-items-header span {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            color: var(--text-secondary);
+        }
+
+        .line-item {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 80px 40px;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .line-amount {
+            font-weight: 600;
+            text-align: right;
+            font-size: 0.95rem;
+            padding-right: 4px;
+        }
+
+        .btn-remove {
+            background: none;
+            border: none;
+            color: var(--danger);
+            cursor: pointer;
+            font-size: 1.2rem;
+            padding: 4px;
+            border-radius: 4px;
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-remove:hover { background: rgba(239,68,68,0.1); }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .btn-secondary {
+            background: var(--bg);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover { background: var(--border); }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .btn-primary:hover { background: var(--primary-hover); box-shadow: var(--shadow-lg); }
+
+        .btn-accent {
+            background: var(--accent);
+            color: #fff;
+        }
+
+        .btn-accent:hover { background: #059669; }
+
+        /* Totals */
+        .totals {
+            margin-top: 16px;
+            border-top: 1px solid var(--border);
+            padding-top: 16px;
+        }
+
+        .totals-row {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 8px;
+        }
+
+        .totals-row label {
+            margin-bottom: 0;
+            min-width: 100px;
+            text-align: right;
+        }
+
+        .totals-row .value {
+            min-width: 120px;
+            text-align: right;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .totals-row.total {
+            border-top: 2px solid var(--text);
+            padding-top: 8px;
+            margin-top: 8px;
+        }
+
+        .totals-row.total .value {
+            font-size: 1.25rem;
+            color: var(--primary);
+        }
+
+        .tax-input {
+            width: 70px;
+            text-align: right;
+            display: inline-block;
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 24px 0;
+        }
+
+        /* Notes */
+        .notes-field textarea {
+            min-height: 50px;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 32px 16px;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            line-height: 1.8;
+        }
+
+        footer a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        footer a:hover { text-decoration: underline; }
+
+        .footer-divider {
+            width: 40px;
+            height: 1px;
+            background: var(--border);
+            margin: 12px auto;
+        }
+
+        /* Currency selector */
+        .currency-select {
+            width: auto;
+            display: inline-block;
+            min-width: 80px;
+        }
+
+        .inline-row {
+            display: flex;
+            gap: 12px;
+            align-items: end;
+        }
+
+        .inline-row .field { flex: 1; }
+
+        /* Logo upload */
+        .logo-upload {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .logo-preview {
+            width: 60px;
+            height: 60px;
+            border: 2px dashed var(--border);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            font-size: 0.7rem;
+            overflow: hidden;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .logo-preview img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .logo-preview:hover { border-color: var(--primary); }
+
+        #logoInput { display: none; }
+
+        @media (max-width: 600px) {
+            .line-items-header { display: none; }
+            .line-item {
+                grid-template-columns: 1fr;
+                padding: 12px;
+                background: var(--bg);
+                border-radius: 6px;
+            }
+            .container { padding: 16px 12px; }
+            .card { padding: 16px; }
+            .actions { flex-direction: column; }
+            .actions .btn { justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📄 Free Invoice Generator</h1>
+            <p>Create professional invoices and download as PDF — no signup needed</p>
+        </header>
+
+        <!-- Your Business Info -->
+        <div class="card">
+            <h2>Your Business</h2>
+            <div class="logo-upload">
+                <div class="logo-preview" id="logoPreview" onclick="document.getElementById('logoInput').click()">
+                    <span>+ Logo</span>
+                </div>
+                <input type="file" id="logoInput" accept="image/*">
+                <div style="font-size:0.8rem;color:var(--text-secondary)">Click to add your logo (optional)</div>
+            </div>
+            <div class="row">
+                <div class="field">
+                    <label>Business Name</label>
+                    <input type="text" id="bizName" placeholder="Your Company LLC">
+                </div>
+                <div class="field">
+                    <label>Email</label>
+                    <input type="email" id="bizEmail" placeholder="you@company.com">
+                </div>
+            </div>
+            <div class="field">
+                <label>Address</label>
+                <textarea id="bizAddress" rows="2" placeholder="123 Main St&#10;Austin, TX 78701"></textarea>
+            </div>
+            <div class="row">
+                <div class="field">
+                    <label>Phone</label>
+                    <input type="tel" id="bizPhone" placeholder="(555) 123-4567">
+                </div>
+                <div class="field">
+                    <label>Website</label>
+                    <input type="url" id="bizWebsite" placeholder="https://yoursite.com">
+                </div>
+            </div>
+        </div>
+
+        <!-- Client Info -->
+        <div class="card">
+            <h2>Bill To</h2>
+            <div class="row">
+                <div class="field">
+                    <label>Client Name</label>
+                    <input type="text" id="clientName" placeholder="Client Company Inc">
+                </div>
+                <div class="field">
+                    <label>Client Email</label>
+                    <input type="email" id="clientEmail" placeholder="client@company.com">
+                </div>
+            </div>
+            <div class="field">
+                <label>Client Address</label>
+                <textarea id="clientAddress" rows="2" placeholder="456 Oak Ave&#10;Dallas, TX 75201"></textarea>
+            </div>
+        </div>
+
+        <!-- Invoice Details -->
+        <div class="card">
+            <h2>Invoice Details</h2>
+            <div class="row">
+                <div class="field">
+                    <label>Invoice Number</label>
+                    <input type="text" id="invoiceNumber" placeholder="INV-001">
+                </div>
+                <div class="field">
+                    <label>Currency</label>
+                    <select id="currency">
+                        <option value="$">USD ($)</option>
+                        <option value="€">EUR (€)</option>
+                        <option value="£">GBP (£)</option>
+                        <option value="¥">JPY (¥)</option>
+                        <option value="C$">CAD (C$)</option>
+                        <option value="A$">AUD (A$)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="row">
+                <div class="field">
+                    <label>Invoice Date</label>
+                    <input type="date" id="invoiceDate">
+                </div>
+                <div class="field">
+                    <label>Due Date</label>
+                    <input type="date" id="dueDate">
+                </div>
+            </div>
+        </div>
+
+        <!-- Line Items -->
+        <div class="card">
+            <h2>Line Items</h2>
+            <div class="line-items-header">
+                <span>Description</span>
+                <span>Quantity</span>
+                <span>Rate</span>
+                <span>Amount</span>
+                <span></span>
+            </div>
+            <div id="lineItems"></div>
+            <button class="btn btn-secondary" onclick="addLineItem()" style="margin-top:12px">+ Add Item</button>
+
+            <div class="totals">
+                <div class="totals-row">
+                    <label>Subtotal</label>
+                    <div class="value" id="subtotalDisplay">$0.00</div>
+                </div>
+                <div class="totals-row">
+                    <label>Tax</label>
+                    <input type="number" class="tax-input" id="taxRate" value="0" min="0" max="100" step="0.1" oninput="recalculate()">
+                    <span style="color:var(--text-secondary)">%</span>
+                    <div class="value" id="taxDisplay">$0.00</div>
+                </div>
+                <div class="totals-row">
+                    <label>Discount</label>
+                    <input type="number" class="tax-input" id="discountAmount" value="0" min="0" step="0.01" oninput="recalculate()">
+                    <span style="color:var(--text-secondary)"><span id="currencySymbolDiscount">$</span></span>
+                    <div class="value" id="discountDisplay">-$0.00</div>
+                </div>
+                <div class="totals-row total">
+                    <label>Total</label>
+                    <div class="value" id="totalDisplay">$0.00</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notes -->
+        <div class="card notes-field">
+            <h2>Notes / Terms</h2>
+            <textarea id="notes" rows="3" placeholder="Payment terms, thank you message, bank details, etc."></textarea>
+        </div>
+
+        <!-- Actions -->
+        <div class="actions">
+            <button class="btn btn-primary" onclick="downloadPDF()">⬇ Download PDF</button>
+            <button class="btn btn-secondary" onclick="clearAll()">✕ Clear All</button>
+        </div>
+
+        <footer>
+            Built by <a href="https://zacharylyonstx.github.io/lyons-ai/" target="_blank" rel="noopener">Lyons AI</a> — Need custom business tools? <a href="mailto:ZacharyLyonsTX@gmail.com">ZacharyLyonsTX@gmail.com</a>
+            <div class="footer-divider"></div>
+            If this saved you time: <a href="https://venmo.com/Zachary-Lyons-52" target="_blank" rel="noopener">venmo.com/Zachary-Lyons-52</a> ☕
+        </footer>
+    </div>
+
+    <script>
+        // Set default dates
+        const today = new Date();
+        document.getElementById('invoiceDate').value = today.toISOString().split('T')[0];
+        const due = new Date(today);
+        due.setDate(due.getDate() + 30);
+        document.getElementById('dueDate').value = due.toISOString().split('T')[0];
+
+        // Logo handling
+        let logoDataUrl = null;
+        document.getElementById('logoInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                logoDataUrl = ev.target.result;
+                document.getElementById('logoPreview').innerHTML = '<img src="' + logoDataUrl + '" alt="Logo">';
+            };
+            reader.readAsDataURL(file);
+        });
+
+        // Currency update
+        document.getElementById('currency').addEventListener('change', recalculate);
+
+        // Line items
+        let lineItemCount = 0;
+
+        function addLineItem() {
+            lineItemCount++;
+            const id = lineItemCount;
+            const container = document.getElementById('lineItems');
+            const div = document.createElement('div');
+            div.className = 'line-item';
+            div.id = 'line-' + id;
+            div.innerHTML = `
+                <input type="text" placeholder="Description" class="line-desc" data-id="${id}">
+                <input type="number" placeholder="1" value="1" min="0" step="1" class="line-qty" data-id="${id}" oninput="recalculate()">
+                <input type="number" placeholder="0.00" value="" min="0" step="0.01" class="line-rate" data-id="${id}" oninput="recalculate()">
+                <div class="line-amount" id="amount-${id}">$0.00</div>
+                <button class="btn-remove" onclick="removeLine(${id})" title="Remove">&times;</button>
+            `;
+            container.appendChild(div);
+        }
+
+        function removeLine(id) {
+            const el = document.getElementById('line-' + id);
+            if (el) { el.remove(); recalculate(); }
+        }
+
+        function getCurrency() {
+            return document.getElementById('currency').value;
+        }
+
+        function fmt(n) {
+            return getCurrency() + n.toFixed(2);
+        }
+
+        function recalculate() {
+            const cur = getCurrency();
+            document.getElementById('currencySymbolDiscount').textContent = cur;
+
+            let subtotal = 0;
+            const items = document.getElementById('lineItems').children;
+            for (const item of items) {
+                const qty = parseFloat(item.querySelector('.line-qty')?.value) || 0;
+                const rate = parseFloat(item.querySelector('.line-rate')?.value) || 0;
+                const amount = qty * rate;
+                const id = item.querySelector('.line-qty')?.dataset.id;
+                if (id) {
+                    document.getElementById('amount-' + id).textContent = fmt(amount);
+                }
+                subtotal += amount;
+            }
+
+            const taxRate = parseFloat(document.getElementById('taxRate').value) || 0;
+            const tax = subtotal * (taxRate / 100);
+            const discount = parseFloat(document.getElementById('discountAmount').value) || 0;
+            const total = Math.max(0, subtotal + tax - discount);
+
+            document.getElementById('subtotalDisplay').textContent = fmt(subtotal);
+            document.getElementById('taxDisplay').textContent = fmt(tax);
+            document.getElementById('discountDisplay').textContent = '-' + fmt(discount);
+            document.getElementById('totalDisplay').textContent = fmt(total);
+        }
+
+        // Add two initial line items
+        addLineItem();
+        addLineItem();
+
+        function getLineItems() {
+            const items = [];
+            const rows = document.getElementById('lineItems').children;
+            for (const row of rows) {
+                const desc = row.querySelector('.line-desc')?.value || '';
+                const qty = parseFloat(row.querySelector('.line-qty')?.value) || 0;
+                const rate = parseFloat(row.querySelector('.line-rate')?.value) || 0;
+                items.push({ desc, qty, rate, amount: qty * rate });
+            }
+            return items;
+        }
+
+        function clearAll() {
+            if (!confirm('Clear all fields?')) return;
+            document.querySelectorAll('input[type="text"], input[type="email"], input[type="tel"], input[type="url"], textarea').forEach(el => el.value = '');
+            document.getElementById('taxRate').value = '0';
+            document.getElementById('discountAmount').value = '0';
+            document.getElementById('lineItems').innerHTML = '';
+            lineItemCount = 0;
+            addLineItem();
+            addLineItem();
+            logoDataUrl = null;
+            document.getElementById('logoPreview').innerHTML = '<span>+ Logo</span>';
+            const today = new Date();
+            document.getElementById('invoiceDate').value = today.toISOString().split('T')[0];
+            const due = new Date(today);
+            due.setDate(due.getDate() + 30);
+            document.getElementById('dueDate').value = due.toISOString().split('T')[0];
+            recalculate();
+        }
+
+        function downloadPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF('p', 'mm', 'a4');
+            const pw = doc.internal.pageSize.getWidth();
+            const ph = doc.internal.pageSize.getHeight();
+            const margin = 20;
+            const rightCol = pw - margin;
+            let y = margin;
+
+            const cur = getCurrency();
+
+            // Colors
+            const primaryColor = [37, 99, 235];
+            const darkColor = [26, 26, 46];
+            const grayColor = [107, 114, 128];
+            const lineColor = [224, 224, 224];
+
+            // Helper
+            function fmtPDF(n) { return cur + n.toFixed(2); }
+
+            // Logo
+            if (logoDataUrl) {
+                try {
+                    doc.addImage(logoDataUrl, 'PNG', margin, y, 30, 30);
+                } catch(e) {}
+            }
+
+            // INVOICE title
+            doc.setFontSize(28);
+            doc.setFont('helvetica', 'bold');
+            doc.setTextColor(...primaryColor);
+            doc.text('INVOICE', rightCol, y + 8, { align: 'right' });
+
+            // Invoice details on right
+            doc.setFontSize(9);
+            doc.setFont('helvetica', 'normal');
+            doc.setTextColor(...grayColor);
+            const invNum = document.getElementById('invoiceNumber').value || 'INV-001';
+            const invDate = document.getElementById('invoiceDate').value;
+            const dueDate = document.getElementById('dueDate').value;
+            doc.text('Invoice #: ' + invNum, rightCol, y + 16, { align: 'right' });
+            doc.text('Date: ' + invDate, rightCol, y + 22, { align: 'right' });
+            doc.text('Due: ' + dueDate, rightCol, y + 28, { align: 'right' });
+
+            y += 40;
+
+            // From / To section
+            const bizName = document.getElementById('bizName').value;
+            const bizEmail = document.getElementById('bizEmail').value;
+            const bizAddress = document.getElementById('bizAddress').value;
+            const bizPhone = document.getElementById('bizPhone').value;
+            const bizWebsite = document.getElementById('bizWebsite').value;
+            const clientName = document.getElementById('clientName').value;
+            const clientEmail = document.getElementById('clientEmail').value;
+            const clientAddress = document.getElementById('clientAddress').value;
+
+            // From
+            doc.setFontSize(8);
+            doc.setFont('helvetica', 'bold');
+            doc.setTextColor(...grayColor);
+            doc.text('FROM', margin, y);
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(10);
+            doc.setTextColor(...darkColor);
+            let fromY = y + 5;
+            if (bizName) { doc.setFont('helvetica', 'bold'); doc.text(bizName, margin, fromY); fromY += 5; doc.setFont('helvetica', 'normal'); }
+            if (bizAddress) {
+                const addrLines = doc.splitTextToSize(bizAddress, 70);
+                addrLines.forEach(line => { doc.text(line, margin, fromY); fromY += 4.5; });
+            }
+            doc.setFontSize(9);
+            doc.setTextColor(...grayColor);
+            if (bizEmail) { doc.text(bizEmail, margin, fromY); fromY += 4.5; }
+            if (bizPhone) { doc.text(bizPhone, margin, fromY); fromY += 4.5; }
+            if (bizWebsite) { doc.text(bizWebsite, margin, fromY); fromY += 4.5; }
+
+            // To
+            const toX = pw / 2 + 10;
+            doc.setFontSize(8);
+            doc.setFont('helvetica', 'bold');
+            doc.setTextColor(...grayColor);
+            doc.text('BILL TO', toX, y);
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(10);
+            doc.setTextColor(...darkColor);
+            let toY = y + 5;
+            if (clientName) { doc.setFont('helvetica', 'bold'); doc.text(clientName, toX, toY); toY += 5; doc.setFont('helvetica', 'normal'); }
+            if (clientAddress) {
+                const addrLines = doc.splitTextToSize(clientAddress, 70);
+                addrLines.forEach(line => { doc.text(line, toX, toY); toY += 4.5; });
+            }
+            doc.setFontSize(9);
+            doc.setTextColor(...grayColor);
+            if (clientEmail) { doc.text(clientEmail, toX, toY); toY += 4.5; }
+
+            y = Math.max(fromY, toY) + 12;
+
+            // Table header
+            doc.setFillColor(...primaryColor);
+            doc.roundedRect(margin, y, pw - margin * 2, 8, 1, 1, 'F');
+            doc.setFontSize(8);
+            doc.setFont('helvetica', 'bold');
+            doc.setTextColor(255, 255, 255);
+            doc.text('DESCRIPTION', margin + 4, y + 5.5);
+            doc.text('QTY', pw - margin - 70, y + 5.5, { align: 'right' });
+            doc.text('RATE', pw - margin - 40, y + 5.5, { align: 'right' });
+            doc.text('AMOUNT', rightCol - 4, y + 5.5, { align: 'right' });
+            y += 12;
+
+            // Table rows
+            const items = getLineItems();
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(9);
+            items.forEach((item, i) => {
+                if (y > ph - 60) {
+                    doc.addPage();
+                    y = margin;
+                }
+                if (i % 2 === 0) {
+                    doc.setFillColor(248, 249, 250);
+                    doc.rect(margin, y - 3.5, pw - margin * 2, 8, 'F');
+                }
+                doc.setTextColor(...darkColor);
+                const descLines = doc.splitTextToSize(item.desc || '', 80);
+                doc.text(descLines[0] || '', margin + 4, y + 1);
+                doc.text(item.qty.toString(), pw - margin - 70, y + 1, { align: 'right' });
+                doc.text(fmtPDF(item.rate), pw - margin - 40, y + 1, { align: 'right' });
+                doc.text(fmtPDF(item.amount), rightCol - 4, y + 1, { align: 'right' });
+                y += 8;
+                // extra desc lines
+                for (let l = 1; l < descLines.length; l++) {
+                    doc.setTextColor(...grayColor);
+                    doc.text(descLines[l], margin + 4, y + 1);
+                    y += 5;
+                }
+            });
+
+            y += 4;
+            doc.setDrawColor(...lineColor);
+            doc.line(margin, y, rightCol, y);
+            y += 8;
+
+            // Totals
+            const subtotal = items.reduce((s, i) => s + i.amount, 0);
+            const taxRate = parseFloat(document.getElementById('taxRate').value) || 0;
+            const tax = subtotal * (taxRate / 100);
+            const discount = parseFloat(document.getElementById('discountAmount').value) || 0;
+            const total = Math.max(0, subtotal + tax - discount);
+
+            const totalsX = pw - margin - 60;
+            const totalsValX = rightCol - 4;
+
+            doc.setFontSize(9);
+            doc.setFont('helvetica', 'normal');
+            doc.setTextColor(...grayColor);
+            doc.text('Subtotal', totalsX, y, { align: 'right' });
+            doc.setTextColor(...darkColor);
+            doc.text(fmtPDF(subtotal), totalsValX, y, { align: 'right' });
+            y += 6;
+
+            if (taxRate > 0) {
+                doc.setTextColor(...grayColor);
+                doc.text('Tax (' + taxRate + '%)', totalsX, y, { align: 'right' });
+                doc.setTextColor(...darkColor);
+                doc.text(fmtPDF(tax), totalsValX, y, { align: 'right' });
+                y += 6;
+            }
+
+            if (discount > 0) {
+                doc.setTextColor(...grayColor);
+                doc.text('Discount', totalsX, y, { align: 'right' });
+                doc.setTextColor(...darkColor);
+                doc.text('-' + fmtPDF(discount), totalsValX, y, { align: 'right' });
+                y += 6;
+            }
+
+            y += 2;
+            doc.setFillColor(...primaryColor);
+            doc.roundedRect(totalsX - 20, y - 4, rightCol - totalsX + 24, 10, 1, 1, 'F');
+            doc.setFontSize(11);
+            doc.setFont('helvetica', 'bold');
+            doc.setTextColor(255, 255, 255);
+            doc.text('TOTAL', totalsX, y + 3, { align: 'right' });
+            doc.text(fmtPDF(total), totalsValX, y + 3, { align: 'right' });
+
+            y += 18;
+
+            // Notes
+            const notes = document.getElementById('notes').value;
+            if (notes) {
+                if (y > ph - 40) { doc.addPage(); y = margin; }
+                doc.setFontSize(8);
+                doc.setFont('helvetica', 'bold');
+                doc.setTextColor(...grayColor);
+                doc.text('NOTES / TERMS', margin, y);
+                y += 5;
+                doc.setFont('helvetica', 'normal');
+                doc.setFontSize(9);
+                doc.setTextColor(...darkColor);
+                const noteLines = doc.splitTextToSize(notes, pw - margin * 2);
+                noteLines.forEach(line => {
+                    if (y > ph - 20) { doc.addPage(); y = margin; }
+                    doc.text(line, margin, y);
+                    y += 4.5;
+                });
+            }
+
+            // Footer
+            doc.setFontSize(7);
+            doc.setTextColor(180, 180, 180);
+            doc.text('Generated at zacharylyonstx.github.io/invoice-generator', pw / 2, ph - 8, { align: 'center' });
+
+            // Save
+            const filename = 'invoice-' + (document.getElementById('invoiceNumber').value || 'draft').replace(/[^a-zA-Z0-9-]/g, '') + '.pdf';
+            doc.save(filename);
+        }
+    </script>
+</body>
+</html>
